@@ -171,8 +171,31 @@ async function run () {
     // post a booking
     app.post('/bookings', async (req, res) => {
       const booking = req.body
+      if (!booking.status) booking.status = 'pending'
       try {
         const result = await bookingCollection.insertOne(booking)
+        res.status(200).send(result)
+      } catch (err) {
+        res.status(500).send(err)
+      }
+    })
+
+    // update a booking status
+    app.patch('/bookings/:id', async (req, res) => {
+      const id = req.params.id
+      const { status } = req.body
+      const allowedStatuses = ['pending', 'accepted', 'in-progress', 'completed', 'cancelled']
+      try {
+        if (!allowedStatuses.includes(status)) {
+          return res.status(400).send({ message: 'Invalid booking status' })
+        }
+        const result = await bookingCollection.updateOne(
+          { _id: new ObjectId(id) },
+          { $set: { status } }
+        )
+        if (result.matchedCount === 0) {
+          return res.status(404).send({ message: 'Booking not found' })
+        }
         res.status(200).send(result)
       } catch (err) {
         res.status(500).send(err)

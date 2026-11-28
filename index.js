@@ -83,19 +83,41 @@ async function run () {
         app.get('/services', async (req, res) => {
           const limit = parseInt(req.query.limit)
           const page = parseInt(req.query.page) || 1
-          const totalCount = await serviceCollection.countDocuments()
+          const search = req.query.search || ''
+          const sort = req.query.sort || 'newest'
+          const filter = {}
+          if (search) {
+            const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+            const searchRegex = { $regex: escapedSearch, $options: 'i' }
+            filter.$or = [
+              { title: searchRegex },
+              { description: searchRegex },
+              { area: searchRegex }
+            ]
+          }
+          const sortOptions = {
+            newest: { postedDate: -1 },
+            'price-low': { price: 1 },
+            'price-high': { price: -1 }
+          }
+          const sortBy = sortOptions[sort] || sortOptions.newest
+          const totalCount = await serviceCollection.countDocuments(filter)
           try {
             if (limit > 0) {
               const skip = (page - 1) * limit
               const totalPages = Math.ceil(totalCount / limit)
               const result = await serviceCollection
-                .find()
+                .find(filter)
+                .sort(sortBy)
                 .skip(skip)
                 .limit(limit)
                 .toArray()
               res.status(200).send({ result, totalCount, totalPages })
             } else {
-              const result = await serviceCollection.find().toArray()
+              const result = await serviceCollection
+                .find(filter)
+                .sort(sortBy)
+                .toArray()
               res.status(200).send({ services: result, totalCount })
             }
           } catch (error) {

@@ -223,8 +223,19 @@ async function run () {
     // get bookings by email
     app.get('/bookings/:email', async (req, res) => {
       const email = req.params.email
-      const bookings = await bookingCollection.find({ userEmail: email }).toArray()
-      res.status(200).send(bookings)
+      const { status } = req.query
+      const allowedStatuses = ['pending', 'accepted', 'in-progress', 'completed', 'cancelled']
+      if (status && !allowedStatuses.includes(status)) {
+        return res.status(400).send({ message: 'Invalid booking status' })
+      }
+      const filter = { userEmail: email }
+      if (status) filter.status = status
+      try {
+        const bookings = await bookingCollection.find(filter).toArray()
+        res.status(200).send(bookings)
+      } catch (err) {
+        res.status(500).send({ message: 'Server Error' })
+      }
     })
 
     // get bookings of the provider

@@ -95,7 +95,15 @@ async function run () {
           const page = parseInt(req.query.page) || 1
           const search = req.query.search || ''
           const sort = req.query.sort || 'newest'
+          const area = req.query.area || ''
+          const maxPrice = parseFloat(req.query.maxPrice)
           const filter = {}
+          if (area) {
+            filter.area = { $regex: `^${area.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' }
+          }
+          if (!Number.isNaN(maxPrice) && maxPrice >= 0) {
+            filter.price = { $lte: maxPrice }
+          }
           if (search) {
             const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
             const searchRegex = { $regex: escapedSearch, $options: 'i' }

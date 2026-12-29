@@ -42,9 +42,10 @@ To run **GetItDone** locally, follow these steps:
 ## API Endpoints
 
 ### Services
-- `GET /services` — List services. Supports pagination (`limit`, `page`), keyword search (`search`, matches title, description and area, case-insensitive) and sorting (`sort=newest` (default), `price-low`, `price-high`).
+- `GET /health` — Health check, returns `{ status: 'ok', service: 'get-it-done-server' }`.
+- `GET /services` — List services. Supports pagination (`limit`, `page`), keyword search (`search`, matches title, description and area, case-insensitive), exact area filter (`area`), maximum price filter (`maxPrice`) and sorting (`sort=newest` (default), `price-low`, `price-high`).
   - Example: `GET /services?search=plumbing&sort=price-low&limit=10&page=1`
-- `GET /services/:id` — Get a single service.
+- `GET /services/:id` — Get a single service. Returns 400 for an invalid id and 404 when the service does not exist.
 - `POST /services` — Add a service.
 - `PATCH /services?id=&email=` — Update a service (provider only).
 - `DELETE /services?id=&email=` — Delete a service (provider only).
@@ -52,7 +53,7 @@ To run **GetItDone** locally, follow these steps:
 
 ### Bookings
 - `POST /bookings` — Book a service. New bookings start with status `pending`.
-- `GET /bookings/:email` — List bookings made by a user.
+- `GET /bookings/:email` — List bookings made by a user. Supports `?status=` filter (`pending`, `accepted`, `in-progress`, `completed`, `cancelled`); an invalid status returns 400.
 - `GET /bookings/provider/:email` — List bookings received by a provider.
 - `PATCH /bookings/:id` — Update a booking status. Body: `{ "status": "pending" | "accepted" | "in-progress" | "completed" | "cancelled" }`.
 - `DELETE /bookings/:id?id=&email=` — Delete a booking.

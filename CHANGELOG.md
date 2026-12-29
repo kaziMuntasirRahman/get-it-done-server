@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0 — 2026-12-29
+
+### Added
+- `GET /health` endpoint returning `{ status: 'ok', service: 'get-it-done-server' }`.
+- `GET /services` now supports an exact `area` filter (case-insensitive) and a `maxPrice` filter, reflected in `totalCount` and pagination.
+- `GET /bookings/:email` now supports a `?status=` filter; an invalid status returns 400.
+
+### Fixed
+- `GET /services/:id` now returns 400 for an invalid id and 404 when the service does not exist, instead of 500 / `null`.
+
 ## 1.1.0 — 2026-11-28
 
 ### Added

@@ -14,6 +14,10 @@ app.get('/', (req, res) => {
   res.send('Hello from the server side....')
 })
 
+app.get('/health', (req, res) => {
+  res.status(200).send({ status: 'ok', service: 'get-it-done-server' })
+})
+
 const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@clustermuntasir.bwzlexy.mongodb.net/?retryWrites=true&w=majority&appName=clusterMuntasir`
 
 // Create a MongoClient with a MongoClientOptions object

@@ -59,13 +59,19 @@ async function run () {
     // get a service
     app.get('/services/:id', async (req, res) => {
       const id = req.params.id
+      if (!ObjectId.isValid(id)) {
+        return res.status(400).send({ message: 'Invalid service id' })
+      }
       try {
         const service = await serviceCollection.findOne({
           _id: new ObjectId(id)
         })
+        if (!service) {
+          return res.status(404).send({ message: 'Service not found' })
+        }
         res.status(200).send(service)
       } catch (err) {
-        res.status(500).send(err)
+        res.status(500).send({ message: 'Server Error' })
       }
     })
 
